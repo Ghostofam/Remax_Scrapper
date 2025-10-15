@@ -1,0 +1,102 @@
+[
+  {
+    "url": "https://www.remax.com/tx/san-antonio/home-details/5851-spring-xing-san-antonio-tx-78247/9664271001811037061/M00000616/1915734",
+    "address": "5851 SPRING XING\nSAN ANTONIO, TX 78247",
+    "price": "$260,000",
+    "beds": "3",
+    "baths": "2",
+    "sqft": "1,461",
+    "status": "Active",
+    "mls": "1915734"
+  },
+  {
+    "url": "https://www.remax.com/tx/dripping-springs/home-details/245-darley-oak-dr-dripping-springs-tx-78620/1551424060234998147/M00000589/4868014",
+    "address": "245 DARLEY OAK DR\nDRIPPING SPRINGS, TX 78620",
+    "price": "$496,860",
+    "beds": "4",
+    "baths": "3",
+    "sqft": "2,548",
+    "status": "Active",
+    "mls": "4868014"
+  },
+  {
+    "url": "https://www.remax.com/tx/new-braunfels/home-details/1226-william-crst-new-braunfels-tx-78130/4687511682963883264/M00000616/1915733",
+    "address": "1226 WILLIAM CRST\nNEW BRAUNFELS, TX 78130",
+    "price": "$425,000",
+    "beds": "4",
+    "baths": "4",
+    "sqft": "2,878",
+    "status": "Active",
+    "mls": "1915733"
+  },
+  {
+    "url": "https://www.remax.com/tx/la-pryor/home-details/lot-10-summerwood-lane-la-pryor-tx-78872/3697326666072101210/M00000616/1915732",
+    "address": "LOT 10 SUMMERWOOD LANE\nLA PRYOR, TX 78872",
+    "price": "$100,000",
+    "beds": null,
+    "baths": null,
+    "sqft": null,
+    "status": "Active",
+    "mls": "1915732"
+  },
+  {
+    "url": "https://www.remax.com/tx/league-city/home-details/2330-still-bend-ln-league-city-tx-77573/1822628208073282383/M00000599/87279487",
+    "address": "2330 STILL BEND LN\nLEAGUE CITY, TX 77573",
+    "price": "$359,990",
+    "beds": "4",
+    "baths": "2",
+    "sqft": "1,908",
+    "status": "Active",
+    "mls": "87279487"
+  },
+  {
+    "url": "https://www.remax.com/tx/onalaska/home-details/0-magnolia-lane-onalaska-tx-77360/5401975527522173424/M00000599/72710125",
+    "address": "0 MAGNOLIA LANE\nONALASKA, TX 77360",
+    "price": "$15,000",
+    "beds": null,
+    "baths": null,
+    "sqft": null,
+    "status": "Active",
+    "mls": "72710125"
+  },
+  {
+    "url": "https://www.remax.com/tx/houston/home-details/16602-blue-vista-dr-houston-tx-77095/3179911836687544261/M00000599/77737306",
+    "address": "16602 BLUE VISTA DR\nHOUSTON, TX 77095",
+    "price": "$597,999",
+    "beds": "5",
+    "baths": "4",
+    "sqft": "5,000",
+    "status": "Active",
+    "mls": "77737306"
+  },
+  {
+    "url": "https://www.remax.com/tx/katy/home-details/27650-spearmint-ridge-dr-katy-tx-77493/2386631483817096967/M00000599/28861106",
+    "address": "27650 SPEARMINT RIDGE DR\nKATY, TX 77493",
+    "price": "$291,040",
+    "beds": "3",
+    "baths": "2",
+    "sqft": "1,792",
+    "status": "Active",
+    "mls": "28861106"
+  },
+  {
+    "url": "https://www.remax.com/tx/richmond/home-details/26735-azalea-sky-dr-richmond-tx-77406/5544964873647836301/M00000599/70944843",
+    "address": "26735 AZALEA SKY DR\nRICHMOND, TX 77406",
+    "price": "$517,849",
+    "beds": "4",
+    "baths": "4",
+    "sqft": "2,600",
+    "status": "Active",
+    "mls": "70944843"
+  },
+  {
+    "url": "https://www.remax.com/tx/longview/home-details/2706-timberwood-trl-longview-tx-75605/5010930049989506665/M00000604/20257075",
+    "address": "2706 TIMBERWOOD TRL\nLONGVIEW, TX 75605",
+    "price": "$245,000",
+    "beds": "3",
+    "baths": "2",
+    "sqft": "1,780",
+    "status": "Active",
+    "mls": "20257075"
+  }
+]

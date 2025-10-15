@@ -6,30 +6,22 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import TimeoutException
 import selenium.webdriver.remote.remote_connection as rc
-rc.DEFAULT_TIMEOUT = 300 
+rc.DEFAULT_TIMEOUT = 300
 
-
-# CONFIG & USER INPUTS
+# --- CONFIG ---
 options = uc.ChromeOptions()
 options.add_argument("--start-maximized")
 options.add_argument("--disable-blink-features=AutomationControlled")
 
-location = input("Enter a location to search for homes: ").strip()
-num_pages = int(input("How many pages do you want to scrape? ").strip())
-prop_type = input("Are you looking For Sale or For Rent property?: ").strip().lower()
-home_type = input("Enter Home Type (House, Townhouse, Condo, Mobile, Multi-Family, Land, Farm): ").strip().lower()
-min_price = input("Enter minimum price (just numbers, e.g. 200000): ").strip()
-max_price = input("Enter maximum price (just numbers, e.g. 800000): ").strip()
-min_beds = input("Enter minimum bedrooms (Any, 1, 2, 3, 4): ").strip().lower()
-min_baths = input("Enter minimum bathrooms (Any, 1, 2, 3, 4): ").strip().lower()
-
 driver = uc.Chrome(options=options)
 wait = WebDriverWait(driver, 20)
 
-# STEP 1: Apply Filters
+location = input("Enter a location to search for homes: ").strip()
+num_pages = int(input("How many pages do you want to scrape? ").strip())
+
 driver.get("https://www.remax.com/")
 
-# Search location
+# --- SEARCH LOCATION ---
 search_box = wait.until(EC.element_to_be_clickable((By.XPATH, "//input[@data-testid='quicksearch-input']")))
 search_box.click()
 search_box.clear()
@@ -42,7 +34,6 @@ try:
     )
     suggestion.click()
     print(f"Selected suggestion for: {location}")
-    # Click Apply
     apply_btn = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable((By.XPATH, "//span[text()='Apply']"))
     )
@@ -51,32 +42,28 @@ except TimeoutException:
     search_box.send_keys(Keys.RETURN)
     print(f"Pressed Enter for: {location}")
 
-# Property type
-try:
-    if prop_type == "for sale":
-        btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='For Sale']")))
-    elif prop_type == "for rent":
-        btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='For Rent']")))
-    else:
-        btn = None
-    if btn:
-        driver.execute_script("arguments[0].click();", btn)
-        print(f"Applied property filter: {prop_type.title()}")
-    time.sleep(2)
-    # Click Apply
-    apply_btn = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable((By.XPATH, "//span[text()='Apply']"))
-    )
-    driver.execute_script("arguments[0].click();", apply_btn)
-except TimeoutException:
-    print("Property type filter not found, continuing without filter.")
+time.sleep(3)
 
-# Home type
-try:
-    home_type_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Home Type']")))
-    driver.execute_script("arguments[0].click();", home_type_btn)
-    time.sleep(2)
+# --- DYNAMIC FILTER HANDLING ---
 
+def apply_filter(label_text, callback):
+    """Utility: Check if filter exists and apply function if yes."""
+    try:
+        filter_btn = wait.until(EC.element_to_be_clickable((By.XPATH, f"//span[text()='{label_text}']")))
+        print(f"{label_text} filter found.")
+        callback(filter_btn)
+    except TimeoutException:
+        print(f"{label_text} filter not found, skipping.")
+
+# Property type filter
+apply_filter("For Sale", lambda btn: driver.execute_script("arguments[0].click();", btn))  # just checks if visible
+apply_filter("For Rent", lambda btn: driver.execute_script("arguments[0].click();", btn))  # same
+
+# --- Home Type ---
+def handle_home_type(btn):
+    driver.execute_script("arguments[0].click();", btn)
+    time.sleep(2)
+    home_type = input("Enter Home Type (House, Townhouse, Condo, Mobile, Multi-Family, Land, Farm): ").strip().lower()
     home_type_map = {
         "house": "House",
         "townhouse": "Townhouse",
@@ -87,52 +74,61 @@ try:
         "farm": "Farm"
     }
     if home_type in home_type_map:
-        option = wait.until(
-            EC.element_to_be_clickable((By.XPATH, f"//span[@class='d-checkbox-label' and text()='{home_type_map[home_type]}']"))
-        )
-        driver.execute_script("arguments[0].click();", option)
-        print(f"Applied home type filter: {home_type_map[home_type]}")
+        try:
+            option = wait.until(EC.element_to_be_clickable((By.XPATH, f"//span[@class='d-checkbox-label' and text()='{home_type_map[home_type]}']")))
+            driver.execute_script("arguments[0].click();", option)
+            print(f"Applied home type filter: {home_type_map[home_type]}")
+        except TimeoutException:
+            print("Home type option not found.")
     apply_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Apply']")))
     driver.execute_script("arguments[0].click();", apply_btn)
-except TimeoutException:
-    print("Home Type filter not found, continuing.")
 
-# Price filter
-try:
-    price_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Price']")))
-    driver.execute_script("arguments[0].click();", price_btn)
-    time.sleep(2)
-    min_input = wait.until(EC.presence_of_element_located((By.XPATH, "//input[@id='price-range-min']")))
-    max_input = wait.until(EC.presence_of_element_located((By.XPATH, "//input[@id='price-range-max']")))
-    min_input.clear(); max_input.clear()
-    min_input.send_keys(min_price)
-    max_input.send_keys(max_price)
-    apply_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Apply']")))
-    driver.execute_script("arguments[0].click();", apply_btn)
-    print(f"Applied price filter: {min_price}-{max_price}")
-except TimeoutException:
-    print("Price filter not found.")
+apply_filter("Home Type", handle_home_type)
 
-# Bed & Bath
-try:
-    bed_bath_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//div[@data-testid='bed-bath-filter-button-button']")))
-    driver.execute_script("arguments[0].click();", bed_bath_btn)
+# --- Price Filter ---
+def handle_price(btn):
+    driver.execute_script("arguments[0].click();", btn)
+    time.sleep(1)
+    min_price = input("Enter minimum price (e.g. 200000): ").strip()
+    max_price = input("Enter maximum price (e.g. 800000): ").strip()
+    try:
+        min_input = wait.until(EC.presence_of_element_located((By.XPATH, "//input[@id='price-range-min']")))
+        max_input = wait.until(EC.presence_of_element_located((By.XPATH, "//input[@id='price-range-max']")))
+        min_input.clear(); max_input.clear()
+        min_input.send_keys(min_price)
+        max_input.send_keys(max_price)
+        apply_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Apply']")))
+        driver.execute_script("arguments[0].click();", apply_btn)
+        print(f"Applied price filter: {min_price}-{max_price}")
+    except TimeoutException:
+        print("Price input not found.")
+
+apply_filter("Price", handle_price)
+
+# --- Bed & Bath Filter ---
+def handle_bed_bath(btn):
+    driver.execute_script("arguments[0].click();", btn)
     time.sleep(2)
+    min_beds = input("Enter minimum bedrooms (Any, 1, 2, 3, 4): ").strip().lower()
+    min_baths = input("Enter minimum bathrooms (Any, 1, 2, 3, 4): ").strip().lower()
     bed_value = "undefined" if min_beds == "any" else min_beds
     bath_value = "undefined" if min_baths == "any" else min_baths
-    bed_xpath = f"//label[@for='minBedsFilter-{bed_value}']/span"
-    bath_xpath = f"//label[@for='minBathsFilter-{bath_value}']/span"
-    driver.execute_script("arguments[0].click();", wait.until(EC.element_to_be_clickable((By.XPATH, bed_xpath))))
-    driver.execute_script("arguments[0].click();", wait.until(EC.element_to_be_clickable((By.XPATH, bath_xpath))))
-    apply_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[@data-testid='apply-button']")))
-    driver.execute_script("arguments[0].click();", apply_btn)
-    print(f"Selected Bedrooms: {min_beds}, Bathrooms: {min_baths}")
-except Exception as e:
-    print("Bed/Bath filter selection failed:", e)
+    try:
+        bed_xpath = f"//label[@for='minBedsFilter-{bed_value}']/span"
+        bath_xpath = f"//label[@for='minBathsFilter-{bath_value}']/span"
+        driver.execute_script("arguments[0].click();", wait.until(EC.element_to_be_clickable((By.XPATH, bed_xpath))))
+        driver.execute_script("arguments[0].click();", wait.until(EC.element_to_be_clickable((By.XPATH, bath_xpath))))
+        apply_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[@data-testid='apply-button']")))
+        driver.execute_script("arguments[0].click();", apply_btn)
+        print(f"Selected Bedrooms: {min_beds}, Bathrooms: {min_baths}")
+    except Exception as e:
+        print("Bed/Bath filter selection failed:", e)
+
+apply_filter("Beds & Baths", handle_bed_bath)
 
 time.sleep(3)
 
-# STEP 2: Collect Links
+# --- SCRAPING SECTION (unchanged) ---
 all_links = []
 for page in range(num_pages):
     print(f"Scraping page {page+1}...")
@@ -162,7 +158,7 @@ with open("remax_links.json", "w") as f:
     json.dump(all_links, f, indent=2)
 print(f"Saved {len(all_links)} links to remax_links.json")
 
-# STEP 3: Scrape Details
+# --- PROPERTY DETAIL SCRAPER (same as before) ---
 def scrape_property(driver):
     try:
         address = driver.find_element(By.XPATH, "//header[@data-testid='d-listing-header']//h1").text.strip()
@@ -197,7 +193,6 @@ def scrape_property(driver):
         "mls": mls
     }
 
-# Parallel Tabs
 tab_count = 7
 driver.get("about:blank")
 for _ in range(tab_count - 1):
@@ -207,7 +202,6 @@ results = []
 url_index = 0
 
 while url_index < len(all_links):
-    # Fill all tabs
     for handle in tabs:
         driver.switch_to.window(handle)
         if url_index >= len(all_links): break
@@ -222,7 +216,6 @@ while url_index < len(all_links):
                 time.sleep(5)
         url_index += 1
 
-    # Extract data
     for handle in tabs:
         driver.switch_to.window(handle)
         current_url = driver.current_url
