@@ -69,9 +69,7 @@ graph TD
 
 ### Search and Filter Capabilities
 - **Location Search**: Interactive location input with auto-suggestion support
-- **Property Type Filter**: House, Townhouse, Condo, Mobile, Multi-Family, Land, Farm
-- **Price Range**: Customizable minimum and maximum price filters
-- **Bedroom/Bathroom Filter**: Minimum bedroom and bathroom requirements
+- **Advanced Filtering**: Supports property type, price range, and bedroom/bathroom filters if found
 - **Listing Type**: For Sale and For Rent options
 
 ### Technical Features
@@ -195,17 +193,7 @@ $ python done.py
 Enter a location to search for homes: San Antonio, TX
 How many pages do you want to scrape? 3
 Selected suggestion for: San Antonio, TX
-Home Type filter found.
-Enter Home Type (House, Townhouse, Condo, Mobile, Multi-Family, Land, Farm): house
-Applied home type filter: House
-Price filter found.
-Enter minimum price (e.g. 200000): 300000
-Enter maximum price (e.g. 800000): 600000
-Applied price filter: 300000-600000
-Beds & Baths filter found.
-Enter minimum bedrooms (Any, 1, 2, 3, 4): 3
-Enter minimum bathrooms (Any, 1, 2, 3, 4): 2
-Selected Bedrooms: 3, Bathrooms: 2
+Pressed Enter for: San Antonio, TX
 Scraping page 1...
 Collected 20 links so far.
 Scraping page 2...
@@ -236,7 +224,7 @@ options.add_argument("--disable-blink-features=AutomationControlled")
 
 Key parameters that can be modified:
 
-- **`tab_count = 7`**: Number of concurrent browser tabs (line 196)
+- **`tab_count = 5`**: Number of concurrent browser tabs (line 196)
 - **`wait = WebDriverWait(driver, 20)`**: Default timeout for element waits (line 17)
 - **`time.sleep()` values**: Adjust delays between operations for different network conditions
 
@@ -257,16 +245,6 @@ options.add_argument("--disable-blink-features=AutomationControlled")
 - **Element Wait Timeout**: 20 seconds
 - **Connection Timeout**: 300 seconds (for remote connections)
 - **Page Load Delays**: 1.5-3 seconds between operations
-
-### Filter Configuration
-
-The application supports the following filter types:
-
-1. **Property Type**: House, Townhouse, Condo, Mobile, Multi-Family, Land, Farm
-2. **Price Range**: Custom minimum and maximum values
-3. **Bedrooms**: Any, 1, 2, 3, 4+
-4. **Bathrooms**: Any, 1, 2, 3, 4+
-5. **Listing Type**: For Sale, For Rent
 
 ## Data Output
 
@@ -341,18 +319,15 @@ Contains detailed property information extracted from individual listings:
 
 The main script (`done.py`) is organized into logical sections:
 
-1. **Configuration and Setup** (lines 1-22)
-2. **Location Search** (lines 24-45)
-3. **Filter Application** (lines 47-128)
-4. **Link Collection** (lines 131-159)
-5. **Property Data Scraping** (lines 161-235)
+1. **Configuration and Setup** (lines 1-17)
+2. **User Input** (lines 19-21)
+3. **Open Site** (lines 23-24)
+4. **Location Search** (lines 26-47)
+5. **Link Collection** (lines 49-84)
+6. **Property Data Scraping** (lines 86-145)
 
 ### Key Functions
 
-- **`apply_filter(label_text, callback)`**: Utility function for applying filters
-- **`handle_home_type(btn)`**: Handles property type filter selection
-- **`handle_price(btn)`**: Manages price range filter input
-- **`handle_bed_bath(btn)`**: Processes bedroom/bathroom filter selection
 - **`scrape_property(driver)`**: Extracts property data from individual pages
 
 ## Troubleshooting
@@ -381,7 +356,16 @@ The main script (`done.py`) is organized into logical sections:
 - Verify XPath selectors are still valid
 - Add additional delays if network is slow
 
-#### 3. Anti-Bot Detection
+#### 3. General Scraping Errors
+
+**Problem**: Unexpected errors during property data scraping.
+
+**Solutions**:
+- Review console output for specific error messages.
+- Inspect the RE/MAX website for changes in HTML structure.
+- Adjust `time.sleep()` values to allow for more page load time.
+
+#### 4. Anti-Bot Detection
 
 **Problem**: Getting blocked or captcha requests
 
@@ -391,16 +375,16 @@ The main script (`done.py`) is organized into logical sections:
 - Reduce concurrent tab count
 - Implement random user agent rotation
 
-#### 4. Memory Issues
+#### 5. Memory Issues
 
 **Problem**: High memory usage with large datasets
 
 **Solutions**:
-- Reduce `tab_count` from 7 to 3-5
+- Reduce `tab_count` from 5 to 3-5
 - Process data in smaller batches
 - Clear browser cache between operations
 
-#### 5. Network Timeouts
+#### 6. Network Timeouts
 
 **Problem**: Connection timeouts during scraping
 
